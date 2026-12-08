@@ -57,6 +57,8 @@ jobs:
           key: ${{ runner.os }}-pnpm-${{ hashFiles('frontend/pnpm-lock.yaml') }}
 
       - name: Build frontend
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: |
           pnpm --dir frontend install --frozen-lockfile
           pnpm --dir frontend build
@@ -84,6 +86,7 @@ jobs:
           name: studenthub-backend
           path: artifacts/backend
           if-no-files-found: error
+
   test:
     runs-on: ubuntu-latest
     steps:

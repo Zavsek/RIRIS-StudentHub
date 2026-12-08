@@ -1,3 +1,4 @@
+import { apiFetch, apiUrl } from '../lib/api'
 import { create } from 'zustand'
 import * as signalR from '@microsoft/signalr'
 import type { Question, QuestionDetail, Answer, CreateQuestionData } from '../models/qa'
@@ -34,7 +35,7 @@ export const useQaStore = create<QaState>((set, get) => ({
   fetchQuestions: async (courseId: number) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/questions`, { headers: getAuthHeader() })
+      const res = await apiFetch(`/api/courses/${courseId}/questions`, { headers: getAuthHeader() })
       if (!res.ok) throw new Error('Napaka pri nalaganju vprašanj')
       const questions = await res.json() as Question[]
       set({ questions, isLoading: false })
@@ -46,7 +47,7 @@ export const useQaStore = create<QaState>((set, get) => ({
   createQuestion: async (courseId: number, data: CreateQuestionData) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/questions`, {
+      const res = await apiFetch(`/api/courses/${courseId}/questions`, {
         method: 'POST',
         headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -69,14 +70,14 @@ export const useQaStore = create<QaState>((set, get) => ({
     await get().closeQuestionThread()
 
     try {
-      const res = await fetch(`/api/questions/${questionId}`, { headers: getAuthHeader() })
+      const res = await apiFetch(`/api/questions/${questionId}`, { headers: getAuthHeader() })
       if (!res.ok) throw new Error('Vprašanje ne obstaja več.')
       const detail = await res.json() as QuestionDetail
       set({ activeQuestion: detail, isLoading: false })
 
       const token = useAuthStore.getState().tokens?.accessToken
       const connection = new signalR.HubConnectionBuilder()
-        .withUrl('/hubs/qa', {
+        .withUrl(apiUrl('/hubs/qa'), {
           accessTokenFactory: () => token || ''
         })
         .withAutomaticReconnect()
@@ -132,7 +133,7 @@ export const useQaStore = create<QaState>((set, get) => ({
 
   submitAnswer: async (questionId: number, content: string, parentAnswerId?: number | null) => {
     try {
-      const res = await fetch(`/api/questions/${questionId}/answers`, {
+      const res = await apiFetch(`/api/questions/${questionId}/answers`, {
         method: 'POST',
         headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ content, parentAnswerId })
@@ -149,7 +150,7 @@ export const useQaStore = create<QaState>((set, get) => ({
 
   deleteQuestion: async (_courseId: number, questionId: number) => {
     try {
-      const res = await fetch(`/api/questions/${questionId}`, {
+      const res = await apiFetch(`/api/questions/${questionId}`, {
         method: 'DELETE',
         headers: getAuthHeader()
       })
@@ -166,7 +167,7 @@ export const useQaStore = create<QaState>((set, get) => ({
 
   deleteAnswer: async (answerId: number) => {
     try {
-      const res = await fetch(`/api/answers/${answerId}`, {
+      const res = await apiFetch(`/api/answers/${answerId}`, {
         method: 'DELETE',
         headers: getAuthHeader()
       })

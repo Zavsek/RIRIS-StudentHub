@@ -1,3 +1,4 @@
+import { apiFetch } from '../lib/api'
 import { create } from 'zustand'
 import type { UserProfile } from '../models/userProfile'
 import { useAuthStore } from './authStore'
@@ -25,7 +26,7 @@ export const useUserProfileStore = create<UserProfileState>((set) => ({
   fetchProfile: async () => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch('/api/user/profile', {
+      const res = await apiFetch('/api/user/profile', {
         headers: getAuthHeader()
       })
       if (!res.ok) throw new Error('Napaka pri pridobivanju profila')
@@ -39,7 +40,7 @@ export const useUserProfileStore = create<UserProfileState>((set) => ({
   updateActiveCourses: async (courseIds: number[]) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch('/api/user/courses', {
+      const res = await apiFetch('/api/user/courses', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -62,7 +63,7 @@ export const useUserProfileStore = create<UserProfileState>((set) => ({
   removeActiveCourse: async (courseId: number) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/user/courses/${courseId}`, {
+      const res = await apiFetch(`/api/user/courses/${courseId}`, {
         method: 'DELETE',
         headers: getAuthHeader()
       })

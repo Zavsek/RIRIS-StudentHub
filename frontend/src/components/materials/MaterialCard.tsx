@@ -1,3 +1,4 @@
+import { apiFetch } from '../../lib/api'
 import { useState } from 'react'
 import { FileDown, Trash2, FileText, Clock, CheckCircle2, XCircle, RotateCcw } from 'lucide-react'
 import { Button } from '../ui/Button'
@@ -36,7 +37,7 @@ export const MaterialCard = ({ material, isModerator = false }: MaterialCardProp
 
   const handleDownload = async () => {
     try {
-      const res = await fetch(`/api/courses/${material.courseId}/materials/${material.id}/download`, {
+      const res = await apiFetch(`/api/courses/${material.courseId}/materials/${material.id}/download`, {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       })
       

@@ -1,3 +1,4 @@
+import { apiFetch } from '../lib/api'
 import { create } from 'zustand'
 import type { Material } from '../models/material'
 import type { MaterialStatus, ModerationCourse, ModeratorStatus } from '../models/moderation'
@@ -30,7 +31,7 @@ export const useModerationStore = create<ModerationState>((set, get) => ({
 
   checkCourseModeration: async (courseId: number) => {
     try {
-      const res = await fetch(`/api/courses/${courseId}/moderation/check`, {
+      const res = await apiFetch(`/api/courses/${courseId}/moderation/check`, {
         headers: getAuthHeader()
       })
       if (!res.ok) {
@@ -49,7 +50,7 @@ export const useModerationStore = create<ModerationState>((set, get) => ({
   setMaterialStatus: async (courseId: number, materialId: number, status: MaterialStatus) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/materials/${materialId}/status`, {
+      const res = await apiFetch(`/api/courses/${courseId}/materials/${materialId}/status`, {
         method: 'PATCH',
         headers: {
           ...getAuthHeader(),
@@ -75,7 +76,7 @@ export const useModerationStore = create<ModerationState>((set, get) => ({
   fetchModeratedCourses: async () => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch('/api/moderation/courses', {
+      const res = await apiFetch('/api/moderation/courses', {
         headers: getAuthHeader()
       })
       if (!res.ok) throw new Error('Napaka pri pridobivanju moderiranih predmetov')
@@ -89,7 +90,7 @@ export const useModerationStore = create<ModerationState>((set, get) => ({
   assignModerator: async (courseId: number, userId: number) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/moderators`, {
+      const res = await apiFetch(`/api/courses/${courseId}/moderators`, {
         method: 'POST',
         headers: {
           ...getAuthHeader(),
@@ -109,7 +110,7 @@ export const useModerationStore = create<ModerationState>((set, get) => ({
   removeModerator: async (courseId: number, userId: number) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/moderators/${userId}`, {
+      const res = await apiFetch(`/api/courses/${courseId}/moderators/${userId}`, {
         method: 'DELETE',
         headers: getAuthHeader()
       })

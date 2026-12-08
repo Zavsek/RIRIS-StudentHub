@@ -31,9 +31,24 @@ builder.Services.AddHttpClient<SupabaseStorageService>(client => ConfigureSupaba
 
 builder.Services.AddJwtAuthentication(builder.Configuration);
 
+var frontendOrigin = builder.Configuration["Cors:FrontendOrigin"];
+
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+{
+    if (!string.IsNullOrWhiteSpace(frontendOrigin))
+    {
+        policy.WithOrigins(frontendOrigin)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    }
+}));
+
 var app = builder.Build();
 
 InitializeDatabase(app);
+
+app.UseCors();
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -1,3 +1,4 @@
+import { apiFetch } from '../lib/api'
 import { create } from 'zustand'
 import type { Obligation, CreateObligationData, UpdateObligationData } from '../models/calendar'
 import { useAuthStore } from './authStore'
@@ -29,7 +30,7 @@ export const useCalendarStore = create<CalendarState>((set) => ({
   fetchCourseObligations: async (courseId: number) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/obligations`, { headers: getAuthHeader() })
+      const res = await apiFetch(`/api/courses/${courseId}/obligations`, { headers: getAuthHeader() })
       if (!res.ok) throw new Error('Napaka pri nalaganju obveznosti')
       const data = await res.json() as Obligation[]
       set({ courseObligations: data, isLoading: false })
@@ -41,7 +42,7 @@ export const useCalendarStore = create<CalendarState>((set) => ({
   fetchAllObligations: async () => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch('/api/user/obligations', { headers: getAuthHeader() })
+      const res = await apiFetch('/api/user/obligations', { headers: getAuthHeader() })
       if (!res.ok) throw new Error('Napaka pri nalaganju rokovnika')
       const data = await res.json() as Obligation[]
       set({ allObligations: data, isLoading: false })
@@ -53,7 +54,7 @@ export const useCalendarStore = create<CalendarState>((set) => ({
   createObligation: async (courseId: number, data: CreateObligationData) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/obligations`, {
+      const res = await apiFetch(`/api/courses/${courseId}/obligations`, {
         method: 'POST',
         headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -78,7 +79,7 @@ export const useCalendarStore = create<CalendarState>((set) => ({
   updateObligation: async (courseId: number, obligationId: number, data: UpdateObligationData) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/obligations/${obligationId}`, {
+      const res = await apiFetch(`/api/courses/${courseId}/obligations/${obligationId}`, {
         method: 'PUT',
         headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -102,7 +103,7 @@ export const useCalendarStore = create<CalendarState>((set) => ({
 
   deleteObligation: async (courseId: number, obligationId: number) => {
     try {
-      const res = await fetch(`/api/courses/${courseId}/obligations/${obligationId}`, {
+      const res = await apiFetch(`/api/courses/${courseId}/obligations/${obligationId}`, {
         method: 'DELETE',
         headers: getAuthHeader()
       })
