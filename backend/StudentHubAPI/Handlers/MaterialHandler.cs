@@ -10,7 +10,7 @@ public sealed class MaterialHandler(IDbConnectionFactory connections)
     public async Task<List<MaterialDto>> GetMaterialsForCourseAsync(int courseId, int? currentUserId = null, CancellationToken cancellationToken = default)
     {
         using var connection = await connections.CreateOpenConnectionAsync(cancellationToken);
-        
+
         var query = @"
             SELECT g.id as Id, g.predmet_id as CourseId, g.uporabnik_id as AuthorId, COALESCE(u.ime, 'Neznan avtor') as AuthorName, 
                    g.naslov as Title, g.opis as Description, g.ime_datoteke as FileName, g.status as Status, g.ustvarjeno_dne as CreatedAt,
@@ -27,7 +27,7 @@ public sealed class MaterialHandler(IDbConnectionFactory connections)
             WHERE selected_p.id = @CourseId
             GROUP BY g.id, g.predmet_id, g.uporabnik_id, u.ime, g.naslov, g.opis, g.ime_datoteke, g.status, g.ustvarjeno_dne, g.pregledal_id, reviewer.ime
             ORDER BY g.ustvarjeno_dne DESC";
-            
+
         var materials = await connection.QueryAsync<MaterialDto>(new CommandDefinition(query, new { CourseId = courseId, UserId = currentUserId }, cancellationToken: cancellationToken));
         return materials.ToList();
     }
@@ -75,15 +75,15 @@ public sealed class MaterialHandler(IDbConnectionFactory connections)
     public async Task<MaterialDto> AddMaterialAsync(int courseId, int userId, string title, string? description, string fileName, string supabasePath, CancellationToken cancellationToken = default)
     {
         using var connection = await connections.CreateOpenConnectionAsync(cancellationToken);
-        
+
         var insertQuery = @"
             INSERT INTO gradivo (predmet_id, uporabnik_id, naslov, opis, ime_datoteke, supabase_path)
             VALUES (@CourseId, @UserId, @Title, @Description, @FileName, @SupabasePath)
             RETURNING id as Id, predmet_id as PredmetId, uporabnik_id as UporabnikId, naslov as Naslov, opis as Opis, 
                       ime_datoteke as ImeDatoteke, supabase_path as SupabasePath, status as Status, pregledal_id as PregledalId, ustvarjeno_dne as UstvarjenoDne";
-                      
-        var gradivo = await connection.QuerySingleAsync<Gradivo>(new CommandDefinition(insertQuery, 
-            new { CourseId = courseId, UserId = userId, Title = title, Description = description, FileName = fileName, SupabasePath = supabasePath }, 
+
+        var gradivo = await connection.QuerySingleAsync<Gradivo>(new CommandDefinition(insertQuery,
+            new { CourseId = courseId, UserId = userId, Title = title, Description = description, FileName = fileName, SupabasePath = supabasePath },
             cancellationToken: cancellationToken));
 
         var userQuery = "SELECT ime as Name FROM uporabnik WHERE id = @UserId";
@@ -98,7 +98,7 @@ public sealed class MaterialHandler(IDbConnectionFactory connections)
         var query = "SELECT supabase_path FROM gradivo WHERE id = @MaterialId";
         return await connection.QuerySingleOrDefaultAsync<string>(new CommandDefinition(query, new { MaterialId = materialId }, cancellationToken: cancellationToken));
     }
-    
+
     public async Task<Gradivo?> GetMaterialAsync(int materialId, CancellationToken cancellationToken = default)
     {
         using var connection = await connections.CreateOpenConnectionAsync(cancellationToken);
@@ -113,11 +113,11 @@ public sealed class MaterialHandler(IDbConnectionFactory connections)
     {
         using var connection = await connections.CreateOpenConnectionAsync(cancellationToken);
         var updateQuery = "UPDATE gradivo SET status = @Status, pregledal_id = @ModeratorUserId WHERE id = @MaterialId";
-        
-        var affected = await connection.ExecuteAsync(new CommandDefinition(updateQuery, 
-            new { MaterialId = materialId, Status = status, ModeratorUserId = moderatorUserId }, 
+
+        var affected = await connection.ExecuteAsync(new CommandDefinition(updateQuery,
+            new { MaterialId = materialId, Status = status, ModeratorUserId = moderatorUserId },
             cancellationToken: cancellationToken));
-        
+
         if (affected == 0) return null;
 
         var selectQuery = @"

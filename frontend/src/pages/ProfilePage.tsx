@@ -13,7 +13,8 @@ export const ProfilePage = () => {
   const { profile, fetchProfile, updateActiveCourses, isLoading } = useUserProfileStore()
   const navigate = useNavigate()
 
-  const [draftIds, setDraftIds] = useState<number[]>([])
+  const [draft, setDraft] = useState<{ profile: typeof profile; ids: number[] } | null>(null)
+  const draftIds = draft?.profile === profile ? draft.ids : profile?.activeCourses.map(c => c.id) ?? []
   const [isSaving, setIsSaving] = useState(false)
   const [successMsg, setSuccessMsg] = useState('')
 
@@ -26,12 +27,6 @@ export const ProfilePage = () => {
     }
   }, [hasHydrated, user, navigate, fetchProfile])
 
-  useEffect(() => {
-    if (profile) {
-      setDraftIds(profile.activeCourses.map(c => c.id))
-    }
-  }, [profile])
-
   const handleSave = async () => {
     setIsSaving(true)
     setSuccessMsg('')
@@ -40,7 +35,7 @@ export const ProfilePage = () => {
       await fetchProfile()
       setSuccessMsg('Spremembe so bile uspešno shranjene.')
       setTimeout(() => setSuccessMsg(''), 3000)
-    } catch (e) {
+    } catch {
       // napake se obravnavajo v store-u
     } finally {
       setIsSaving(false)
@@ -93,7 +88,7 @@ export const ProfilePage = () => {
           </div>
           
           <div className="border-t border-border pt-6">
-            <AcademicTree mode="select" preselectedCourseIds={draftIds} onSelectionChange={setDraftIds} />
+            <AcademicTree mode="select" preselectedCourseIds={draftIds} onSelectionChange={ids => setDraft({ profile, ids })} />
           </div>
         </div>
       </main>

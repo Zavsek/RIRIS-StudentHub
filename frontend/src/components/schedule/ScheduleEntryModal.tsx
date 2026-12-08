@@ -52,8 +52,8 @@ export const ScheduleEntryModal = ({ isOpen, onClose, onSave }: ScheduleEntryMod
       setStartTime('08:00')
       setEndTime('10:00')
       onClose()
-    } catch (err: any) {
-      setError(err.message || 'Napaka pri shranjevanju termina.')
+    } catch (err) {
+      setError((err instanceof Error && err.message) || 'Napaka pri shranjevanju termina.')
     } finally {
       setIsSubmitting(false)
     }

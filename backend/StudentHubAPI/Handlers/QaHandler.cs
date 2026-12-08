@@ -69,7 +69,7 @@ public sealed class QaHandler(IDbConnectionFactory connections)
             VALUES (@CourseId, @MaterialId, @UserId, @Title, @Content)
             RETURNING id, ustvarjeno_dne";
 
-        var result = await connection.QuerySingleAsync<dynamic>(new CommandDefinition(query, 
+        var result = await connection.QuerySingleAsync<dynamic>(new CommandDefinition(query,
             new { CourseId = courseId, MaterialId = req.MaterialId, UserId = userId, Title = req.Title, Content = req.Content }, cancellationToken: ct));
 
         var metaQuery = @"
@@ -91,7 +91,7 @@ public sealed class QaHandler(IDbConnectionFactory connections)
             VALUES (@QuestionId, @ParentAnswerId, @UserId, @Content)
             RETURNING id, ustvarjeno_dne";
 
-        var result = await connection.QuerySingleAsync<dynamic>(new CommandDefinition(query, 
+        var result = await connection.QuerySingleAsync<dynamic>(new CommandDefinition(query,
             new { QuestionId = questionId, ParentAnswerId = parentAnswerId, UserId = userId, Content = content }, cancellationToken: ct));
 
         var userQuery = "SELECT ime FROM uporabnik WHERE id = @UserId";

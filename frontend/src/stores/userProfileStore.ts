@@ -31,8 +31,8 @@ export const useUserProfileStore = create<UserProfileState>((set) => ({
       if (!res.ok) throw new Error('Napaka pri pridobivanju profila')
       const profile = await res.json() as UserProfile
       set({ profile, isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
     }
   },
 
@@ -53,8 +53,8 @@ export const useUserProfileStore = create<UserProfileState>((set) => ({
         if (!state.profile) return { isLoading: false }
         return { isLoading: false }
       })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -78,8 +78,8 @@ export const useUserProfileStore = create<UserProfileState>((set) => ({
           isLoading: false 
         }
       })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   }

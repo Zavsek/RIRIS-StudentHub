@@ -29,8 +29,8 @@ export const MaterialCard = ({ material, isModerator = false }: MaterialCardProp
   const handleRate = async (rating: number) => {
     try {
       await rateMaterial(material.courseId, material.id, rating)
-    } catch (e: any) {
-      alert(e.message || 'Napaka pri ocenjevanju.')
+    } catch (e) {
+      alert((e instanceof Error && e.message) || 'Napaka pri ocenjevanju.')
     }
   }
 
@@ -79,8 +79,8 @@ export const MaterialCard = ({ material, isModerator = false }: MaterialCardProp
     setIsUpdatingStatus(true)
     try {
       await setMaterialStatus(material.courseId, material.id, newStatus)
-    } catch (e: any) {
-      alert(e.message || 'Napaka pri posodobitvi statusa.')
+    } catch (e) {
+      alert((e instanceof Error && e.message) || 'Napaka pri posodobitvi statusa.')
     } finally {
       setIsUpdatingStatus(false)
     }

@@ -77,8 +77,8 @@ export const CoursePage = () => {
       } else {
         await assignModerator(id, user.id)
       }
-    } catch (e: any) {
-      alert(e.message || 'Napaka pri spreminjanju vloge moderatorja.')
+    } catch (e) {
+      alert((e instanceof Error && e.message) || 'Napaka pri spreminjanju vloge moderatorja.')
     }
   }
 
@@ -86,8 +86,8 @@ export const CoursePage = () => {
     if (!confirm('Ali res želite izbrisati to vprašanje skupaj z vsemi odgovori?')) return
     try {
       await deleteQuestion(id, questionId)
-    } catch (e: any) {
-      alert(e.message || 'Napaka pri brisanju vprašanja.')
+    } catch (e) {
+      alert((e instanceof Error && e.message) || 'Napaka pri brisanju vprašanja.')
     }
   }
 
@@ -100,13 +100,13 @@ export const CoursePage = () => {
     if (!confirm('Ali res želite izbrisati to obveznost iz rokovnika?')) return
     try {
       await deleteObligation(id, obId)
-    } catch (e: any) {
-      alert(e.message || 'Napaka pri brisanju obveznosti.')
+    } catch (e) {
+      alert((e instanceof Error && e.message) || 'Napaka pri brisanju obveznosti.')
     }
   }
 
   const filteredMaterials = useMemo(() => {
-    let result = statusFilter === 'ALL'
+    const result = statusFilter === 'ALL'
       ? [...materials]
       : materials.filter(m => m.status === statusFilter)
 

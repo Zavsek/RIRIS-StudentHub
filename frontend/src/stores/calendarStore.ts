@@ -33,8 +33,8 @@ export const useCalendarStore = create<CalendarState>((set) => ({
       if (!res.ok) throw new Error('Napaka pri nalaganju obveznosti')
       const data = await res.json() as Obligation[]
       set({ courseObligations: data, isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
     }
   },
 
@@ -45,8 +45,8 @@ export const useCalendarStore = create<CalendarState>((set) => ({
       if (!res.ok) throw new Error('Napaka pri nalaganju rokovnika')
       const data = await res.json() as Obligation[]
       set({ allObligations: data, isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
     }
   },
 
@@ -69,8 +69,8 @@ export const useCalendarStore = create<CalendarState>((set) => ({
         isLoading: false
       }))
       return newOb
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -94,8 +94,8 @@ export const useCalendarStore = create<CalendarState>((set) => ({
         isLoading: false
       }))
       return updated
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -111,8 +111,8 @@ export const useCalendarStore = create<CalendarState>((set) => ({
         courseObligations: state.courseObligations.filter(o => o.id !== obligationId),
         allObligations: state.allObligations.filter(o => o.id !== obligationId)
       }))
-    } catch (e: any) {
-      set({ error: e.message })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake." })
       throw e
     }
   }

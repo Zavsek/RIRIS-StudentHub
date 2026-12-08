@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { X, Calendar as CalendarIcon } from 'lucide-react'
 import { Button } from '../ui/Button'
 import type { Obligation, ObligationType } from '../../models/calendar'
@@ -12,45 +12,33 @@ interface ObligationModalProps {
   onClose: () => void
 }
 
-export const ObligationModal = ({
+export const ObligationModal = ({ isOpen, ...props }: ObligationModalProps) => {
+  if (!isOpen) return null
+
+  return <ObligationForm key={JSON.stringify([props.courseId, props.obligation, props.initialDate])} {...props} />
+}
+
+const ObligationForm = ({
   courseId,
-  isOpen,
   obligation,
   initialDate,
   onClose
-}: ObligationModalProps) => {
+}: Omit<ObligationModalProps, 'isOpen'>) => {
   const createObligation = useCalendarStore(state => state.createObligation)
   const updateObligation = useCalendarStore(state => state.updateObligation)
 
-  const [title, setTitle] = useState('')
-  const [type, setType] = useState<ObligationType>('Kolokvij')
-  const [dateStr, setDateStr] = useState('')
-  const [description, setDescription] = useState('')
+  const [title, setTitle] = useState(obligation?.title ?? '')
+  const [type, setType] = useState<ObligationType>(obligation?.type ?? 'Kolokvij')
+  const [dateStr, setDateStr] = useState(() => {
+    const target = obligation
+      ? new Date(obligation.date)
+      : initialDate ? new Date(initialDate) : new Date(Date.now() + 24 * 60 * 60 * 1000)
+    if (!obligation) target.setHours(9, 0, 0, 0)
+    return new Date(target.getTime() - target.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+  })
+  const [description, setDescription] = useState(obligation?.description ?? '')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (obligation) {
-      setTitle(obligation.title)
-      setType(obligation.type)
-      const d = new Date(obligation.date)
-      // Format to YYYY-MM-DDTHH:mm
-      const localIso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-      setDateStr(localIso)
-      setDescription(obligation.description || '')
-    } else {
-      setTitle('')
-      setType('Kolokvij')
-      const target = initialDate ? new Date(initialDate) : new Date(Date.now() + 24 * 60 * 60 * 1000)
-      target.setHours(9, 0, 0, 0)
-      const localIso = new Date(target.getTime() - target.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-      setDateStr(localIso)
-      setDescription('')
-    }
-    setError(null)
-  }, [obligation, isOpen, initialDate])
-
-  if (!isOpen) return null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -84,8 +72,8 @@ export const ObligationModal = ({
         })
       }
       onClose()
-    } catch (err: any) {
-      setError(err.message || 'Napaka pri shranjevanju obveznosti.')
+    } catch (err) {
+      setError((err instanceof Error && err.message) || 'Napaka pri shranjevanju obveznosti.')
     } finally {
       setIsSubmitting(false)
     }

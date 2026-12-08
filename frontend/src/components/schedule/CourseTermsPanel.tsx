@@ -74,8 +74,8 @@ export const CourseTermsPanel = ({ courseId, isModerator = false }: CourseTermsP
       setLocation('')
       setStartTime('08:00')
       setEndTime('10:00')
-    } catch (err: any) {
-      setModalError(err.message || 'Napaka pri ustvarjanju termina.')
+    } catch (err) {
+      setModalError((err instanceof Error && err.message) || 'Napaka pri ustvarjanju termina.')
     }
   }
 

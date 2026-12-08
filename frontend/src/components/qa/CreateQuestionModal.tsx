@@ -46,8 +46,9 @@ export const CreateQuestionModal = ({
       setContent('')
       setMaterialId(undefined)
       onClose()
-    } catch (err: any) {
-      setError(err.message || 'Napaka pri objavi vprašanja.')
+    } catch (err) {
+      setError((err instanceof Error && err.message) || 'Napaka pri objavi vprašanja.')
+      
     } finally {
       setIsSubmitting(false)
     }
