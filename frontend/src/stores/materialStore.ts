@@ -1,3 +1,4 @@
+import { apiFetch } from '../lib/api'
 import { create } from 'zustand'
 import type { Material } from '../models/material'
 import { useAuthStore } from './authStore'
@@ -27,7 +28,7 @@ export const useMaterialStore = create<MaterialState>((set) => ({
   fetchMaterials: async (courseId: number) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/materials`, {
+      const res = await apiFetch(`/api/courses/${courseId}/materials`, {
         headers: getAuthHeader()
       })
       if (!res.ok) throw new Error('Napaka pri pridobivanju gradiv')
@@ -46,7 +47,7 @@ export const useMaterialStore = create<MaterialState>((set) => ({
       if (description) formData.append('description', description)
       formData.append('file', file)
 
-      const res = await fetch(`/api/courses/${courseId}/materials`, {
+      const res = await apiFetch(`/api/courses/${courseId}/materials`, {
         method: 'POST',
         headers: getAuthHeader(),
         body: formData
@@ -68,7 +69,7 @@ export const useMaterialStore = create<MaterialState>((set) => ({
   deleteMaterial: async (courseId: number, materialId: number) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/materials/${materialId}`, {
+      const res = await apiFetch(`/api/courses/${courseId}/materials/${materialId}`, {
         method: 'DELETE',
         headers: getAuthHeader()
       })
@@ -86,7 +87,7 @@ export const useMaterialStore = create<MaterialState>((set) => ({
 
   rateMaterial: async (courseId: number, materialId: number, rating: number) => {
     try {
-      const res = await fetch(`/api/courses/${courseId}/materials/${materialId}/rate`, {
+      const res = await apiFetch(`/api/courses/${courseId}/materials/${materialId}/rate`, {
         method: 'POST',
         headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ rating })

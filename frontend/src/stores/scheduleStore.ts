@@ -1,3 +1,4 @@
+import { apiFetch } from '../lib/api'
 import { create } from 'zustand'
 import type {
   ScheduleEntry,
@@ -57,7 +58,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
   fetchMySchedule: async () => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch('/api/schedule', { headers: getAuthHeader() })
+      const res = await apiFetch('/api/schedule', { headers: getAuthHeader() })
       if (!res.ok) throw new Error('Napaka pri nalaganju osebnega urnika')
       const data = await res.json() as ScheduleEntry[]
       set({ mySchedule: data, isLoading: false })
@@ -69,7 +70,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
   addScheduleEntry: async (data: CreateScheduleEntryData) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch('/api/schedule', {
+      const res = await apiFetch('/api/schedule', {
         method: 'POST',
         headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -94,7 +95,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
 
   deleteScheduleEntry: async (id: number) => {
     try {
-      const res = await fetch(`/api/schedule/${id}`, {
+      const res = await apiFetch(`/api/schedule/${id}`, {
         method: 'DELETE',
         headers: getAuthHeader()
       })
@@ -116,7 +117,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
   importCourseTerm: async (courseTermId: number) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/schedule/import-term/${courseTermId}`, {
+      const res = await apiFetch(`/api/schedule/import-term/${courseTermId}`, {
         method: 'POST',
         headers: getAuthHeader()
       })
@@ -144,7 +145,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
   fetchCourseTerms: async (courseId: number) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/terms`, { headers: getAuthHeader() })
+      const res = await apiFetch(`/api/courses/${courseId}/terms`, { headers: getAuthHeader() })
       if (!res.ok) throw new Error('Napaka pri nalaganju terminov predmeta')
       const data = await res.json() as CourseTerm[]
       set({ courseTerms: data, isLoading: false })
@@ -156,7 +157,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
   createCourseTerm: async (courseId: number, data: CreateCourseTermData) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/terms`, {
+      const res = await apiFetch(`/api/courses/${courseId}/terms`, {
         method: 'POST',
         headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
@@ -181,7 +182,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
 
   deleteCourseTerm: async (courseId: number, termId: number) => {
     try {
-      const res = await fetch(`/api/courses/${courseId}/terms/${termId}`, {
+      const res = await apiFetch(`/api/courses/${courseId}/terms/${termId}`, {
         method: 'DELETE',
         headers: getAuthHeader()
       })
@@ -197,7 +198,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
 
   fetchCourseStudents: async (courseId: number) => {
     try {
-      const res = await fetch(`/api/courses/${courseId}/students`, { headers: getAuthHeader() })
+      const res = await apiFetch(`/api/courses/${courseId}/students`, { headers: getAuthHeader() })
       if (!res.ok) throw new Error('Napaka pri nalaganju študentov predmeta')
       const data = await res.json() as CourseStudent[]
       set({ courseStudents: data })
@@ -209,7 +210,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
   fetchColleagues: async (courseId?: number) => {
     try {
       const url = courseId ? `/api/schedule/colleagues?courseId=${courseId}` : '/api/schedule/colleagues'
-      const res = await fetch(url, { headers: getAuthHeader() })
+      const res = await apiFetch(url, { headers: getAuthHeader() })
       if (!res.ok) throw new Error('Napaka pri nalaganju sošolcev')
       const data = await res.json() as CourseStudent[]
       set({ colleagues: data })
@@ -221,7 +222,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
   compareFreeTime: async (courseId: number, userIds: number[], dayOfWeek: number) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch(`/api/courses/${courseId}/schedule/compare`, {
+      const res = await apiFetch(`/api/courses/${courseId}/schedule/compare`, {
         method: 'POST',
         headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ userIds, dayOfWeek })
@@ -251,7 +252,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
   compareWeeklySchedule: async (userIds: number[]) => {
     set({ isLoading: true, error: null })
     try {
-      const res = await fetch('/api/schedule/compare-weekly', {
+      const res = await apiFetch('/api/schedule/compare-weekly', {
         method: 'POST',
         headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ userIds })

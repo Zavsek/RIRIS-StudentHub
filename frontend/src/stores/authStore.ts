@@ -1,3 +1,4 @@
+import { apiFetch } from '../lib/api'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { ApiErrorBody, AuthSession, AuthTokens, AuthUser, LoginCredentials, RegisterCredentials } from '../models/auth'
@@ -28,7 +29,7 @@ async function readErrorMessage(response: Response): Promise<string> {
 
 async function postSession(path: string, body: LoginCredentials | RegisterCredentials): Promise<AuthSession | string> {
   try {
-    const response = await fetch(path, {
+    const response = await apiFetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -57,7 +58,7 @@ function applySession(
 
 async function refreshStoredSession(refreshToken: string) {
   try {
-    const response = await fetch('/api/auth/refresh', {
+    const response = await apiFetch('/api/auth/refresh', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
@@ -104,7 +105,7 @@ export const useAuthStore = create<AuthState>()(
   logout: async () => {
     const refreshToken = get().tokens?.refreshToken
     if (refreshToken) {
-      await fetch('/api/auth/logout', {
+      await apiFetch('/api/auth/logout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),

@@ -1,3 +1,4 @@
+import { apiFetch } from '../lib/api'
 import { create } from "zustand";
 import type { Faculty, Program, Course } from "../models/academic";
 
@@ -25,7 +26,7 @@ export const useAcademicStore = create<AcademicState>((set, get) => ({
     if (get().faculties.length > 0) return;
     set({ isLoading: true, error: null });
     try {
-      const res = await fetch("/api/academic/faculties");
+      const res = await apiFetch("/api/academic/faculties");
       if (!res.ok) throw new Error("Napaka pri pridobivanju fakultet");
       const faculties = (await res.json()) as Faculty[];
       set({ faculties, isLoading: false });
@@ -42,7 +43,7 @@ export const useAcademicStore = create<AcademicState>((set, get) => ({
     if (get().programs[facultyId]) return;
     set({ isLoading: true, error: null });
     try {
-      const res = await fetch(`/api/academic/programs/${facultyId}`);
+      const res = await apiFetch(`/api/academic/programs/${facultyId}`);
       if (!res.ok) throw new Error("Napaka pri pridobivanju smeri");
       const programs = (await res.json()) as Program[];
       set((state) => ({
@@ -61,7 +62,7 @@ export const useAcademicStore = create<AcademicState>((set, get) => ({
     if (get().courses[programId]) return;
     set({ isLoading: true, error: null });
     try {
-      const res = await fetch(`/api/academic/courses/${programId}`);
+      const res = await apiFetch(`/api/academic/courses/${programId}`);
       if (!res.ok) throw new Error("Napaka pri pridobivanju predmetov");
       const courses = (await res.json()) as Course[];
       set((state) => ({
@@ -79,7 +80,7 @@ export const useAcademicStore = create<AcademicState>((set, get) => ({
 
   searchCourses: async (query: string) => {
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `/api/academic/courses/search?q=${encodeURIComponent(query)}`,
       );
       if (!res.ok) return [];
