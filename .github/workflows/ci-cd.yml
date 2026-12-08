@@ -123,3 +123,33 @@ jobs:
           name: studenthub-backend-coverage
           path: artifacts/backend-test-results/**/coverage.cobertura.xml
           if-no-files-found: error
+
+  publish-image:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint, build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: studenthub-backend
+          path: artifacts/backend
+
+      - name: Log in to GitHub Container Registry
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Package and publish backend
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}-backend"
+          docker build -f deploy/Dockerfile.backend \
+            -t "$IMAGE:$GITHUB_SHA" \
+            -t "$IMAGE:latest" \
+            artifacts/backend
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"
