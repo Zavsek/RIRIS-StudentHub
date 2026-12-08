@@ -156,3 +156,38 @@ jobs:
             artifacts/backend
           docker push "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:latest"
+          
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint, build, test, publish-image]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://studenthub-klemen.pages.dev
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: studenthub-frontend
+          path: artifacts/frontend
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Trigger Render deployment
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-backend:$GITHUB_SHA"
+          curl --fail --silent --show-error --get \
+            --data-urlencode "imgURL=$image" \
+            "$RENDER_DEPLOY_HOOK_URL" \
+            --output /dev/null
+
+      - name: Deploy frontend to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: >
+          npx --yes wrangler@4 pages deploy artifacts/frontend
+          --project-name=studenthub-klemen --branch=main
