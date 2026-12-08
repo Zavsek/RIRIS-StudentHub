@@ -10,7 +10,10 @@ public sealed class DatabaseInitializer(IConfiguration configuration)
         var connectionString = configuration.GetConnectionString("Default")
             ?? throw new InvalidOperationException("Connection string 'Default' is missing.");
 
-        EnsureDatabase.For.PostgresqlDatabase(connectionString);
+        if (configuration.GetValue("Database:CreateIfMissing", true))
+        {
+            EnsureDatabase.For.PostgresqlDatabase(connectionString);
+        }
 
         var upgrader = DeployChanges.To
             .PostgresqlDatabase(connectionString)
