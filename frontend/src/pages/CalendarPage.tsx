@@ -1,3 +1,4 @@
+import { useCurrentTime } from '../lib/useCurrentTime'
 import { useEffect, useState, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Calendar, Filter, ArrowLeft, Settings, List } from 'lucide-react'
@@ -32,8 +33,9 @@ export const CalendarPage = () => {
     }
   }, [hasHydrated, user, navigate, fetchAllObligations])
 
+  const now = useCurrentTime()
+
   const filteredObligations = useMemo(() => {
-    const now = Date.now()
     return allObligations.filter(ob => {
       const isPast = new Date(ob.date).getTime() < now
       if (timeFilter === 'UPCOMING' && isPast) return false
@@ -41,10 +43,9 @@ export const CalendarPage = () => {
       if (typeFilter !== 'ALL' && ob.type !== typeFilter) return false
       return true
     })
-  }, [allObligations, timeFilter, typeFilter])
+  }, [allObligations, timeFilter, typeFilter, now])
 
   const counts = useMemo(() => {
-    const now = Date.now()
     return {
       all: allObligations.length,
       upcoming: allObligations.filter(o => new Date(o.date).getTime() >= now).length,
@@ -52,7 +53,7 @@ export const CalendarPage = () => {
       izpit: allObligations.filter(o => o.type === 'Izpit').length,
       oddaja: allObligations.filter(o => o.type === 'Oddaja').length
     }
-  }, [allObligations])
+  }, [allObligations, now])
 
   if (!hasHydrated || !user) return null
 

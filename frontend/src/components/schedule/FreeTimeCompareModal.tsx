@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { X, Users, Clock, AlertCircle, CheckCircle2, ArrowLeft, ChevronRight } from 'lucide-react'
+import { X, Users, Clock, CheckCircle2, ArrowLeft, ChevronRight } from 'lucide-react'
 import { useScheduleStore } from '../../stores/scheduleStore'
 import { useAuthStore } from '../../stores/authStore'
 import { DAYS_OF_WEEK, timeToMinutes, formatDuration } from '../../lib/scheduleUtils'
@@ -15,11 +15,17 @@ const HOURS = Array.from({ length: 13 }, (_, i) => 8 + i) // 8:00 to 20:00
 const HOUR_HEIGHT = 50 // px per hour
 const START_MINUTES = 8 * 60 // 480 min
 
-export const FreeTimeCompareModal = ({
-  isOpen,
+export const FreeTimeCompareModal = ({ isOpen, ...props }: FreeTimeCompareModalProps) => {
+  const userId = useAuthStore(state => state.user?.id)
+  if (!isOpen) return null
+
+  return <FreeTimeCompareForm key={JSON.stringify([props.initialCourseId, userId])} {...props} />
+}
+
+const FreeTimeCompareForm = ({
   onClose,
   initialCourseId
-}: FreeTimeCompareModalProps) => {
+}: Omit<FreeTimeCompareModalProps, 'isOpen'>) => {
   const { user } = useAuthStore()
   const {
     colleagues,
@@ -30,26 +36,16 @@ export const FreeTimeCompareModal = ({
     isLoading
   } = useScheduleStore()
 
-  const [selectedUserIds, setSelectedUserIds] = useState<number[]>([])
+  const [selectedUserIds, setSelectedUserIds] = useState<number[]>(() => user?.id ? [user.id] : [])
   const [isMultiSelectMode, setIsMultiSelectMode] = useState(false)
   const [viewMode, setViewMode] = useState<'select' | 'compare'>('select')
   const [showWeekend, setShowWeekend] = useState(false)
   const [validationError, setValidationError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (isOpen) {
-      clearComparison()
-      setValidationError(null)
-      setViewMode('select')
-      setIsMultiSelectMode(false)
-      fetchColleagues(initialCourseId)
-      if (user?.id) {
-        setSelectedUserIds([user.id])
-      }
-    }
-  }, [isOpen, initialCourseId, user?.id, clearComparison, fetchColleagues])
-
-  if (!isOpen) return null
+    clearComparison()
+    fetchColleagues(initialCourseId)
+  }, [initialCourseId, clearComparison, fetchColleagues])
 
   // 1-click comparison with a colleague for the whole week
   const handleDirectUserClick = async (colleagueId: number) => {
@@ -61,8 +57,8 @@ export const FreeTimeCompareModal = ({
     try {
       await compareWeeklySchedule(ids)
       setViewMode('compare')
-    } catch (err: any) {
-      setValidationError(err.message || 'Napaka pri primerjavi urnika.')
+    } catch (err) {
+      setValidationError((err instanceof Error && err.message) || 'Napaka pri primerjavi urnika.')
     }
   }
 
@@ -82,8 +78,8 @@ export const FreeTimeCompareModal = ({
     try {
       await compareWeeklySchedule(selectedUserIds)
       setViewMode('compare')
-    } catch (err: any) {
-      setValidationError(err.message || 'Napaka pri primerjavi urnika.')
+    } catch (err) {
+      setValidationError((err instanceof Error && err.message) || 'Napaka pri primerjavi urnika.')
     }
   }
 

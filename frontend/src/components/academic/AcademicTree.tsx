@@ -26,15 +26,8 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
   const [searchResults, setSearchResults] = useState<Course[]>([])
   const [isSearching, setIsSearching] = useState(false)
 
-  // Ohranimo lokalno stanje izbire, da se ne izgubi ob premikanju po drevesu
-  const [draftSelection, setDraftSelection] = useState<Set<number>>(new Set(preselectedCourseIds || []))
-
-  // Sinhronizacija zunanjega stanja samo enkrat ob nalaganju ali ob ročni posodobitvi rekvizita (prop)
-  useEffect(() => {
-    if (preselectedCourseIds) {
-      setDraftSelection(new Set(preselectedCourseIds))
-    }
-  }, [preselectedCourseIds])
+  const [localSelection, setLocalSelection] = useState<number[]>([])
+  const draftSelection = new Set(preselectedCourseIds ?? localSelection)
 
   useEffect(() => {
     fetchFaculties()
@@ -68,8 +61,9 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
     } else {
       newSet.add(id)
     }
-    setDraftSelection(newSet)
-    onSelectionChange?.(Array.from(newSet))
+    const ids = Array.from(newSet)
+    setLocalSelection(ids)
+    onSelectionChange?.(ids)
   }
 
   const navigateTo = (targetStep: Step) => {
@@ -105,7 +99,10 @@ export const AcademicTree = ({ mode, preselectedCourseIds, onSelectionChange }: 
   }
 
   const availablePrograms = selectedFaculty ? programs[selectedFaculty.id] || [] : []
-  const availableCourses = selectedProgram ? courses[selectedProgram.id] || [] : []
+  const availableCourses = useMemo(
+    () => selectedProgram ? courses[selectedProgram.id] || [] : [],
+    [courses, selectedProgram]
+  )
 
   // Izračunajmo unikatne letnike iz predmetov za izbrano smer
   const availableYears = useMemo(() => {

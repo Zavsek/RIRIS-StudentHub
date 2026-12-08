@@ -66,8 +66,8 @@ export const useModerationStore = create<ModerationState>((set, get) => ({
       const updated = await res.json() as Material
       useMaterialStore.getState().updateMaterialInStore(updated)
       set({ isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -81,8 +81,8 @@ export const useModerationStore = create<ModerationState>((set, get) => ({
       if (!res.ok) throw new Error('Napaka pri pridobivanju moderiranih predmetov')
       const courses = await res.json() as ModerationCourse[]
       set({ moderatedCourses: courses, isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
     }
   },
 
@@ -100,8 +100,8 @@ export const useModerationStore = create<ModerationState>((set, get) => ({
       if (!res.ok) throw new Error('Napaka pri dodelitvi moderatorja')
       await get().checkCourseModeration(courseId)
       set({ isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -116,8 +116,8 @@ export const useModerationStore = create<ModerationState>((set, get) => ({
       if (!res.ok) throw new Error('Napaka pri odvzemu moderatorja')
       await get().checkCourseModeration(courseId)
       set({ isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   }

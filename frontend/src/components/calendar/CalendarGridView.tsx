@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Plus } from 'lucide-react'
 import type { Obligation } from '../../models/calendar'
 import { getDaysInMonth, getFirstDayOfWeekInMonth, formatDateKey, getMonthName } from '../../lib/calendarUtils'
 import { ObligationCard } from './ObligationCard'

@@ -9,7 +9,7 @@ public sealed class ModerationHandler(IDbConnectionFactory connections)
     public async Task<bool> IsModeratorForCourseAsync(int userId, int courseId, CancellationToken cancellationToken = default)
     {
         using var connection = await connections.CreateOpenConnectionAsync(cancellationToken);
-        
+
         var adminQuery = "SELECT 1 FROM uporabnik WHERE id = @UserId AND vloga = 'Admin'";
         var isAdmin = await connection.ExecuteScalarAsync<int?>(new CommandDefinition(adminQuery, new { UserId = userId }, cancellationToken: cancellationToken));
         if (isAdmin.HasValue) return true;
@@ -45,7 +45,7 @@ public sealed class ModerationHandler(IDbConnectionFactory connections)
             ORDER BY p.ime ASC";
 
         var courses = await connection.QueryAsync<dynamic>(new CommandDefinition(query, new { UserId = userId }, cancellationToken: cancellationToken));
-        
+
         return courses.Select(c => new ModerationCourseDto(
             (int)c.id,
             (string)c.name,

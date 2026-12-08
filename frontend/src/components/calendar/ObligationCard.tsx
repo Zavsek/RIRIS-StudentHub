@@ -1,4 +1,5 @@
-import { Calendar as CalendarIcon, Clock, Edit2, Trash2, BookOpen } from 'lucide-react'
+import { useCurrentTime } from '../../lib/useCurrentTime'
+import { Calendar as CalendarIcon, Edit2, Trash2, BookOpen } from 'lucide-react'
 import type { Obligation } from '../../models/calendar'
 
 interface ObligationCardProps {
@@ -16,8 +17,9 @@ export const ObligationCard = ({
   onEdit,
   onDelete
 }: ObligationCardProps) => {
+  const now = useCurrentTime()
   const d = new Date(obligation.date)
-  const isPast = d.getTime() < Date.now()
+  const isPast = d.getTime() < now
 
   const formattedDate = d.toLocaleDateString('sl-SI', {
     day: '2-digit', month: 'short', year: 'numeric'
@@ -27,9 +29,9 @@ export const ObligationCard = ({
   })
 
   // Izračun dni do roka
-  const diffDays = Math.ceil((d.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-  let countdownText = ''
-  let countdownClass = ''
+  const diffDays = Math.ceil((d.getTime() - now) / (1000 * 60 * 60 * 24))
+  let countdownText: string
+  let countdownClass: string
 
   if (isPast) {
     countdownText = 'Poteklo'

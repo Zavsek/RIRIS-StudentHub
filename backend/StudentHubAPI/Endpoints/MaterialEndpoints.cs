@@ -44,13 +44,13 @@ public static class MaterialEndpoints
         });
 
         group.MapPost("/", async (
-            int courseId, 
-            [FromForm] string title, 
-            [FromForm] string? description, 
-            IFormFile file, 
-            ClaimsPrincipal user, 
-            MaterialHandler dbHandler, 
-            SupabaseStorageService storage, 
+            int courseId,
+            [FromForm] string title,
+            [FromForm] string? description,
+            IFormFile file,
+            ClaimsPrincipal user,
+            MaterialHandler dbHandler,
+            SupabaseStorageService storage,
             CancellationToken ct) =>
         {
             if (!AuthUserId.TryRead(user, out var userId))
@@ -58,7 +58,7 @@ public static class MaterialEndpoints
 
             if (file.Length == 0) return Results.BadRequest(new { message = "Datoteka je prazna." });
             if (file.ContentType != "application/pdf") return Results.BadRequest(new { message = "Dovoljene so samo PDF datoteke." });
-            
+
             // Limit prevelikih datotek (npr. 15MB max)
             if (file.Length > 10 * 1024 * 1024) return Results.BadRequest(new { message = "Datoteka je prevelika (max 10MB)." });
 
@@ -67,9 +67,9 @@ public static class MaterialEndpoints
             var fileBytes = ms.ToArray();
 
             var supabasePath = await storage.UploadFileAsync(file.FileName, fileBytes, ct);
-            
+
             var material = await dbHandler.AddMaterialAsync(courseId, userId, title, description, file.FileName, supabasePath, ct);
-            
+
             return Results.Ok(material);
         }).DisableAntiforgery(); // Potrebno za multipart/form-data upload
 
@@ -86,12 +86,12 @@ public static class MaterialEndpoints
         });
 
         group.MapDelete("/{materialId:int}", async (
-            int courseId, 
-            int materialId, 
-            ClaimsPrincipal user, 
-            MaterialHandler dbHandler, 
+            int courseId,
+            int materialId,
+            ClaimsPrincipal user,
+            MaterialHandler dbHandler,
             ModerationHandler modHandler,
-            SupabaseStorageService storage, 
+            SupabaseStorageService storage,
             ILoggerFactory loggerFactory,
             CancellationToken ct) =>
         {
@@ -117,7 +117,7 @@ public static class MaterialEndpoints
 
             await storage.DeleteFileAsync(material.SupabasePath, ct);
             await dbHandler.DeleteMaterialAsync(materialId, ct);
-            
+
             return Results.NoContent();
         });
 

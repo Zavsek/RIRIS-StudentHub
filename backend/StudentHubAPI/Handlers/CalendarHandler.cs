@@ -53,8 +53,8 @@ public sealed class CalendarHandler(IDbConnectionFactory connections)
             VALUES (@CourseId, @UserId, @Title, @Type, @Date, @Description)
             RETURNING id, ustvarjeno_dne";
 
-        var result = await connection.QuerySingleAsync<dynamic>(new CommandDefinition(insertQuery, 
-            new { CourseId = courseId, UserId = userId, Title = req.Title, Type = req.Type, Date = req.Date, Description = req.Description }, 
+        var result = await connection.QuerySingleAsync<dynamic>(new CommandDefinition(insertQuery,
+            new { CourseId = courseId, UserId = userId, Title = req.Title, Type = req.Type, Date = req.Date, Description = req.Description },
             cancellationToken: ct));
 
         var metaQuery = @"
@@ -74,8 +74,8 @@ public sealed class CalendarHandler(IDbConnectionFactory connections)
             SET naslov = @Title, tip = @Type, datum = @Date, opis = @Description
             WHERE id = @ObligationId";
 
-        var affected = await connection.ExecuteAsync(new CommandDefinition(updateQuery, 
-            new { ObligationId = obligationId, Title = req.Title, Type = req.Type, Date = req.Date, Description = req.Description }, 
+        var affected = await connection.ExecuteAsync(new CommandDefinition(updateQuery,
+            new { ObligationId = obligationId, Title = req.Title, Type = req.Type, Date = req.Date, Description = req.Description },
             cancellationToken: ct));
 
         if (affected == 0) return null;

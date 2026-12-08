@@ -65,8 +65,8 @@ export const MaterialUploadModal = ({ courseId, isOpen, onClose }: MaterialUploa
       setDescription('')
       setFile(null)
       onClose()
-    } catch (err: any) {
-      setError(err.message || 'Napaka pri nalaganju.')
+    } catch (err) {
+      setError((err instanceof Error && err.message) || 'Napaka pri nalaganju.')
     }
   }
 

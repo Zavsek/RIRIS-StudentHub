@@ -38,8 +38,8 @@ export const useQaStore = create<QaState>((set, get) => ({
       if (!res.ok) throw new Error('Napaka pri nalaganju vprašanj')
       const questions = await res.json() as Question[]
       set({ questions, isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
     }
   },
 
@@ -58,8 +58,8 @@ export const useQaStore = create<QaState>((set, get) => ({
       const newQuestion = await res.json() as Question
       set(state => ({ questions: [newQuestion, ...state.questions], isLoading: false }))
       return newQuestion
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -113,8 +113,8 @@ export const useQaStore = create<QaState>((set, get) => ({
       await connection.start()
       await connection.invoke('JoinQuestion', questionId)
       set({ hubConnection: connection })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
     }
   },
 
@@ -141,13 +141,13 @@ export const useQaStore = create<QaState>((set, get) => ({
         const err = await res.json().catch(() => ({ message: 'Napaka pri pošiljanju odgovora' }))
         throw new Error(err.message || 'Napaka pri pošiljanju odgovora')
       }
-    } catch (e: any) {
-      set({ error: e.message })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake." })
       throw e
     }
   },
 
-  deleteQuestion: async (courseId: number, questionId: number) => {
+  deleteQuestion: async (_courseId: number, questionId: number) => {
     try {
       const res = await fetch(`/api/questions/${questionId}`, {
         method: 'DELETE',
@@ -158,8 +158,8 @@ export const useQaStore = create<QaState>((set, get) => ({
         questions: state.questions.filter(q => q.id !== questionId),
         activeQuestion: state.activeQuestion?.id === questionId ? null : state.activeQuestion
       }))
-    } catch (e: any) {
-      set({ error: e.message })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake." })
       throw e
     }
   },
@@ -171,8 +171,8 @@ export const useQaStore = create<QaState>((set, get) => ({
         headers: getAuthHeader()
       })
       if (!res.ok) throw new Error('Napaka pri brisanju odgovora')
-    } catch (e: any) {
-      set({ error: e.message })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake." })
       throw e
     }
   }

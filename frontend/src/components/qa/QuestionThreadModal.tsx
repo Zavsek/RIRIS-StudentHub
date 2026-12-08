@@ -44,8 +44,9 @@ export const QuestionThreadModal = ({ isModerator, onClose }: QuestionThreadModa
     try {
       await submitAnswer(activeQuestion.id, newAnswerText.trim())
       setNewAnswerText('')
-    } catch (err: any) {
-      alert(err.message || 'Napaka pri pošiljanju odgovora.')
+    } catch (err) {
+      alert((err instanceof Error && err.message) || 'Napaka pri pošiljanju odgovora.')
+
     } finally {
       setIsSubmitting(false)
     }

@@ -33,8 +33,8 @@ export const useMaterialStore = create<MaterialState>((set) => ({
       if (!res.ok) throw new Error('Napaka pri pridobivanju gradiv')
       const materials = await res.json() as Material[]
       set({ materials, isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
     }
   },
 
@@ -59,8 +59,8 @@ export const useMaterialStore = create<MaterialState>((set) => ({
       
       const newMaterial = await res.json() as Material
       set(state => ({ materials: [newMaterial, ...state.materials], isLoading: false }))
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -78,8 +78,8 @@ export const useMaterialStore = create<MaterialState>((set) => ({
         materials: state.materials.filter(m => m.id !== materialId),
         isLoading: false
       }))
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -103,8 +103,8 @@ export const useMaterialStore = create<MaterialState>((set) => ({
             : m
         )
       }))
-    } catch (e: any) {
-      set({ error: e.message })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake." })
       throw e
     }
   },

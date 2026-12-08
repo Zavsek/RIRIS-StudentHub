@@ -61,8 +61,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
       if (!res.ok) throw new Error('Napaka pri nalaganju osebnega urnika')
       const data = await res.json() as ScheduleEntry[]
       set({ mySchedule: data, isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
     }
   },
 
@@ -86,8 +86,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
         isLoading: false
       }))
       return newEntry
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -107,8 +107,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
             : t
         )
       }))
-    } catch (e: any) {
-      set({ error: e.message })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake." })
       throw e
     }
   },
@@ -135,8 +135,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
         isLoading: false
       }))
       return entry
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -148,8 +148,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
       if (!res.ok) throw new Error('Napaka pri nalaganju terminov predmeta')
       const data = await res.json() as CourseTerm[]
       set({ courseTerms: data, isLoading: false })
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
     }
   },
 
@@ -173,8 +173,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
         isLoading: false
       }))
       return newTerm
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false })
       throw e
     }
   },
@@ -189,8 +189,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
       set(state => ({
         courseTerms: state.courseTerms.filter(t => t.id !== termId)
       }))
-    } catch (e: any) {
-      set({ error: e.message })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake." })
       throw e
     }
   },
@@ -201,8 +201,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
       if (!res.ok) throw new Error('Napaka pri nalaganju študentov predmeta')
       const data = await res.json() as CourseStudent[]
       set({ courseStudents: data })
-    } catch (e: any) {
-      set({ error: e.message })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake." })
     }
   },
 
@@ -213,8 +213,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
       if (!res.ok) throw new Error('Napaka pri nalaganju sošolcev')
       const data = await res.json() as CourseStudent[]
       set({ colleagues: data })
-    } catch (e: any) {
-      set({ error: e.message })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake." })
     }
   },
 
@@ -242,8 +242,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
         isLoading: false
       })
       return result
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false, hasSearchedComparison: true })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false, hasSearchedComparison: true })
       throw e
     }
   },
@@ -271,8 +271,8 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
         isLoading: false
       })
       return result
-    } catch (e: any) {
-      set({ error: e.message, isLoading: false, hasSearchedComparison: true })
+    } catch (e) {
+      set({ error: e instanceof Error ? e.message : "Prišlo je do napake.", isLoading: false, hasSearchedComparison: true })
       throw e
     }
   },
